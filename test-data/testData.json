@@ -1,0 +1,27 @@
+{
+  "validUser": {
+    "username": "John Doe",
+    "password": "ThisIsNotAPassword"
+  },
+  "invalidLogins": [
+    { "case": "invalid password", "username": "John Doe", "password": "WrongPassword123" },
+    { "case": "invalid username", "username": "Wrong User", "password": "ThisIsNotAPassword" },
+    { "case": "empty username and password", "username": "", "password": "" }
+  ],
+  "messages": {
+    "loginFailed": "Login failed! Please ensure the username and password are valid."
+  },
+  "appointment": {
+    "facility": "Tokyo CURA Healthcare Center",
+    "readmission": true,
+    "program": "Medicare",
+    "visitDate": "20/12/2026",
+    "comment": "Booked by Playwright automation"
+  },
+  "facilities": [
+    "Tokyo CURA Healthcare Center",
+    "Hongkong CURA Healthcare Center",
+    "Seoul CURA Healthcare Center"
+  ],
+  "programs": ["Medicare", "Medicaid", "None"]
+}
