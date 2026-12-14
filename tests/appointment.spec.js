@@ -1,26 +1,14 @@
-import { test, expect } from '@playwright/test';
-import fs from 'fs';
-import { LoginPage } from '../pages/LoginPage.js';
-import { AppointmentPage } from '../pages/AppointmentPage.js';
-import { ConfirmationPage } from '../pages/ConfirmationPage.js';
+import { test, expect } from '../fixtures/fixtures.js';
+import { getTestData } from '../utils/testDataReader.js';
 
-const testData = JSON.parse(fs.readFileSync('./test-data/testData.json', 'utf-8'));
+const testData = getTestData();
 
 test.describe('Make Appointment', () => {
-  let appointmentPage;
-  let confirmationPage;
-
-  test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    appointmentPage = new AppointmentPage(page);
-    confirmationPage = new ConfirmationPage(page);
-
-    await loginPage.goto();
-    await loginPage.login(testData.validUser.username, testData.validUser.password);
+  test.beforeEach(async ({ loggedInPage, appointmentPage }) => {
     await expect(appointmentPage.heading).toBeVisible();
   });
 
-  test('booking with all fields shows every value on the confirmation page', async () => {
+  test('booking with all fields shows every value on the confirmation page', async ({ appointmentPage, confirmationPage }) => {
     const appt = testData.appointment;
     await appointmentPage.bookAppointment(appt);
 
@@ -33,25 +21,25 @@ test.describe('Make Appointment', () => {
   });
 
   for (const facility of testData.facilities) {
-    test(`booking at ${facility} shows that facility on confirmation`, async () => {
+    test(`booking at ${facility} shows that facility on confirmation`, async ({ appointmentPage, confirmationPage }) => {
       await appointmentPage.bookAppointment({ ...testData.appointment, facility });
       await expect(confirmationPage.facility).toHaveText(facility);
     });
   }
 
   for (const program of testData.programs) {
-    test(`booking with ${program} program shows that program on confirmation`, async () => {
+    test(`booking with ${program} program shows that program on confirmation`, async ({ appointmentPage, confirmationPage }) => {
       await appointmentPage.bookAppointment({ ...testData.appointment, program });
       await expect(confirmationPage.program).toHaveText(program);
     });
   }
 
-  test('booking without readmission shows No on confirmation', async () => {
+  test('booking without readmission shows No on confirmation', async ({ appointmentPage, confirmationPage }) => {
     await appointmentPage.bookAppointment({ ...testData.appointment, readmission: false });
     await expect(confirmationPage.readmission).toHaveText('No');
   });
 
-  test('booking without a visit date is blocked', async ({ page }) => {
+  test('booking without a visit date is blocked', async ({ page, appointmentPage, confirmationPage }) => {
     await appointmentPage.bookAppointment({ ...testData.appointment, visitDate: '' });
     await expect(page).toHaveURL(/#appointment/);
     await expect(confirmationPage.heading).not.toBeVisible();

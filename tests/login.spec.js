@@ -1,27 +1,22 @@
-import { test, expect } from '@playwright/test';
-import fs from 'fs';
-import { LoginPage } from '../pages/LoginPage.js';
-import { AppointmentPage } from '../pages/AppointmentPage.js';
+import { test, expect } from '../fixtures/fixtures.js';
+import { getTestData } from '../utils/testDataReader.js';
 
-const testData = JSON.parse(fs.readFileSync('./test-data/testData.json', 'utf-8'));
+const testData = getTestData();   // needed at the top: the loop below runs before any fixture exists
 
 test.describe('Login', () => {
-  let loginPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();
   });
 
-  test('valid login takes user to the appointment page', async ({ page }) => {
+  test('valid login takes user to the appointment page', async ({ page, loginPage, appointmentPage }) => {
     const { username, password } = testData.validUser;
     await loginPage.login(username, password);
     await expect(page).toHaveURL(/#appointment/);
-    await expect(new AppointmentPage(page).heading).toBeVisible();
+    await expect(appointmentPage.heading).toBeVisible();
   });
 
   for (const data of testData.invalidLogins) {
-    test(`${data.case} shows an error message`, async () => {
+    test(`${data.case} shows an error message`, async ({ loginPage }) => {
       await loginPage.login(data.username, data.password);
       await expect(loginPage.errorMessage).toBeVisible();
       await expect(loginPage.errorMessage).toHaveText(testData.messages.loginFailed);
